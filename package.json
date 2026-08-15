@@ -1,0 +1,25 @@
+{
+  "name": "eval-assertion-drift",
+  "version": "0.1.0",
+  "description": "Decide which eval assertions still measure the same thing after a version bump, and refuse to emit one comparable pass rate once the format coupled set has changed.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": { "build": "tsc", "prepack": "npm run build", "test": "vitest run" },
+  "keywords": ["eval", "llm", "assertions", "regression", "drift", "benchmarking"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nradawg/eval-assertion-drift.git"
+  },
+  "author": "Nick Raddon",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "devDependencies": { "typescript": "^5.5.0", "vitest": "^2.0.0" }
+}
