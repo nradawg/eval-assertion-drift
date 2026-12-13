@@ -11,6 +11,7 @@
       "default": "./dist/index.js"
     }
   },
+  "bin": { "eval-assertion-drift": "./dist/cli.js" },
   "files": ["dist", "README.md", "LICENSE"],
   "scripts": { "build": "tsc", "prepack": "npm run build", "test": "vitest run" },
   "keywords": ["eval", "llm", "assertions", "regression", "drift", "benchmarking"],
@@ -21,5 +22,5 @@
   "author": "Nick Raddon",
   "license": "MIT",
   "engines": { "node": ">=18" },
-  "devDependencies": { "typescript": "^5.5.0", "vitest": "^2.0.0" }
+  "devDependencies": { "@types/node": "^18.19.130", "typescript": "^5.5.0", "vitest": "^2.0.0" }
 }

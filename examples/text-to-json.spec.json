@@ -1,0 +1,28 @@
+{
+  "suite": [
+    {
+      "id": "answer-is-capital",
+      "description": "Written for v1, which answered with a plain text answer line.",
+      "extract": { "type": "lineValue", "label": "Answer" },
+      "check": { "type": "regex", "pattern": "^(paris|rome|madrid)$" },
+      "normalize": ["trim", "lowercase"]
+    },
+    {
+      "id": "mentions-no-apology",
+      "extract": { "type": "wholeOutput" },
+      "check": { "type": "icontains", "value": "sorry", "not": true }
+    }
+  ],
+  "cases": [
+    { "id": "france", "baseline": "Answer: Paris", "candidate": "{\"answer\": \"Paris\"}" },
+    { "id": "italy", "baseline": "Answer: Rome", "candidate": "{\"answer\": \"Milan\"}" },
+    { "id": "spain", "baseline": "Answer: Lisbon", "candidate": "{\"answer\": \"Madrid\"}" }
+  ],
+  "probes": [
+    {
+      "id": "text-to-json",
+      "baselineRendering": "Answer: rome",
+      "candidateRendering": "{\"answer\": \"rome\"}"
+    }
+  ]
+}

@@ -70,6 +70,15 @@ export {
 export { detectMigrations, executeGrid, probeTransition } from './classify.js';
 export type { CellPair, Grid } from './classify.js';
 export * from './types.js';
+export { compileAssertion, compileSuite } from './spec.js';
+export type {
+  AssertionSpec,
+  CheckSpec,
+  CheckType,
+  DriftSpec,
+  ExtractSpec,
+  NormalizeStep,
+} from './spec.js';
 
 export interface DriftInput {
   readonly suite: readonly Assertion[];

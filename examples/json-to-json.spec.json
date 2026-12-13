@@ -1,0 +1,10 @@
+{
+  "suite": [
+    {
+      "id": "answer-is-capital",
+      "extract": { "type": "jsonField", "path": "answer" },
+      "check": { "type": "regex", "pattern": "^(paris|rome|madrid)$" },
+      "normalize": ["trim", "lowercase"]
+    }
+  ]
+}
