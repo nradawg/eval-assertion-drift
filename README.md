@@ -82,6 +82,70 @@ Rates are `null` when the denominator is zero. Not `0`, which makes "we measured
 
 `pairRuns` refuses to intersect two run logs. A case that appears in one run and not the other is usually a crash or a timeout, and dropping it removes a row from the denominator in exactly the way an unbound extraction does.
 
+## In CI, from a JSON file
+
+A suite written as functions cannot be handed to a pipeline step, so there is a declarative form and a command that exits on the verdict.
+
+```bash
+npx eval-assertion-drift suite.json --baseline run-v1.jsonl --candidate run-v2.jsonl
+```
+
+```json
+{
+  "suite": [
+    {
+      "id": "answer-is-capital",
+      "extract": { "type": "lineValue", "label": "Answer" },
+      "check": { "type": "regex", "pattern": "^(paris|rome|madrid)$" },
+      "normalize": ["trim", "lowercase"]
+    }
+  ],
+  "probes": [
+    { "id": "text-to-json", "baselineRendering": "Answer: rome", "candidateRendering": "{\"answer\": \"rome\"}" }
+  ]
+}
+```
+
+The run logs are a JSON array or JSONL of `{ "caseId", "output" }`, paired by `pairRuns`, so a case missing from one side stops the run instead of leaving the denominator. Inline `"cases"` in the spec work too, and `-` reads the spec from standard input.
+
+| exit | meaning |
+|---|---|
+| `0` | one comparable pass rate exists, and it cleared `--min-delta` if you gave one |
+| `1` | the comparison was refused, or the comparable delta fell below `--min-delta` |
+| `2` | the input could not be analyzed: bad JSON, a misspelled check type, mismatched runs |
+
+`2` is separate from `1` on purpose. A gate that reports a typo in the spec with the same code as a refused comparison teaches people to rerun it until it goes away. `--min-delta` is only ever consulted on the comparable population, so no threshold can turn a refusal into a pass. `--json` prints the full `DriftReport` with the exit code attached.
+
+The spec keeps binding and judging as separate fields, for the same reason the types do.
+
+| `extract.type` | fields | |
+|---|---|---|
+| `lineValue` | `label` | same as `lineValue(label)` |
+| `jsonField` | `path` | same as `jsonField(path)` |
+| `firstMatch` | `pattern`, `flags`, `group` | same as `firstMatch(new RegExp(pattern, flags), group)` |
+| `wholeOutput` | | the trimmed output is the judged value |
+
+`check.type` is one of `equals`, `contains`, `icontains`, `starts-with` (with `value`), `regex` (with `pattern`, `flags`), `contains-any`, `contains-all` (with `values`). Any of them takes `"not": true`. The names follow promptfoo's deterministic assertions, so a suite that already says `icontains` does not need translating. `normalize` is a list drawn from `trim`, `lowercase`, `collapse-whitespace`, `strip-quotes`.
+
+`wholeOutput` is how an assertion over the entire response is written, and it is worth knowing what the library says about one. It binds on anything non empty, so it never shows binding drift, and against a probe it extracts different text from each rendering. It is reported as `format-coupled` unless `normalize` makes the two renderings equal. That is the correct reading of `contains` over raw output: it is coupled to everything in the output at once.
+
+The same compiler is exported for use from code:
+
+```ts
+import { analyzeDrift, compileSuite } from 'eval-assertion-drift';
+
+const report = analyzeDrift({ suite: compileSuite(spec.suite), cases, probes: spec.probes });
+```
+
+`examples/` holds a spec that is refused (plain text became JSON, naive rate up, strict rate down) and a pair of JSONL run logs that pass.
+
+```bash
+npm run build
+node dist/cli.js examples/text-to-json.spec.json                # exit 1
+node dist/cli.js examples/json-to-json.spec.json \
+  --baseline examples/run-v1.jsonl --candidate examples/run-v2.jsonl   # exit 0
+```
+
 ## Known limitations
 
 **A probe is only as good as its premise.** Nothing here can verify that your two renderings mean the same thing. If they do not, every conclusion drawn from that probe is wrong, and it will be wrong confidently. Keep probes short and hand written.
@@ -100,7 +164,7 @@ Rates are `null` when the denominator is zero. Not `0`, which makes "we measured
 
 ```bash
 npm install
-npm test   # 94 tests: binding drift, probe controls, denominator drift, malformed input
+npm test   # 153 tests: binding drift, probe controls, denominator drift, malformed input, declarative specs, CLI exit codes
 ```
 
 ## License
